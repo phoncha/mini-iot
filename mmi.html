@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Blynk Smart Dashboard</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+
+:root{
+    --bg:#0f0a19;
+    --card:#1b132d;
+    --purple:#8b5cf6;
+    --purple2:#a855f7;
+    --success:#22c55e;
+    --danger:#ef4444;
+    --text:#ffffff;
+    --muted:#b4b4c4;
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Kanit',sans-serif;
+}
+
+body{
+    background:
+    radial-gradient(circle at top right,#4c1d95 0%,transparent 30%),
+    radial-gradient(circle at bottom left,#7e22ce 0%,transparent 30%),
+    var(--bg);
+    min-height:100vh;
+    color:var(--text);
+    padding:25px;
+}
+
+.container{
+    max-width:1200px;
+    margin:auto;
+}
+
+.header{
+    text-align:center;
+    margin-bottom:30px;
+}
+
+.header h1{
+    font-size:2.2rem;
+    font-weight:600;
+}
+
+.header p{
+    color:var(--muted);
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+    gap:20px;
+}
+
+.card{
+    background:rgba(255,255,255,0.05);
+    backdrop-filter:blur(12px);
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:24px;
+    padding:25px;
+    box-shadow:0 10px 30px rgba(0,0,0,.3);
+}
+
+.card-title{
+    font-size:1.1rem;
+    margin-bottom:20px;
+    color:#ddd;
+}
+
+.switch-btn{
+    width:100%;
+    padding:18px;
+    border:none;
+    border-radius:16px;
+    color:white;
+    font-size:18px;
+    cursor:pointer;
+    transition:.3s;
+}
+
+.on{
+    background:linear-gradient(135deg,#22c55e,#16a34a);
+}
+
+.off{
+    background:linear-gradient(135deg,#ef4444,#dc2626);
+}
+
+.switch-btn:hover{
+    transform:translateY(-2px);
+}
+
+.slider{
+    width:100%;
+    accent-color:#a855f7;
+}
+
+.slider-value{
+    margin-top:15px;
+    text-align:center;
+    font-size:30px;
+    color:#fff;
+}
+
+.led-wrapper{
+    display:flex;
+    align-items:center;
+    gap:15px;
+}
+
+.led{
+    width:28px;
+    height:28px;
+    border-radius:50%;
+    background:#444;
+    box-shadow:0 0 15px rgba(255,255,255,.1);
+}
+
+.led.active{
+    background:#00ff88;
+    box-shadow:
+    0 0 10px #00ff88,
+    0 0 20px #00ff88,
+    0 0 40px #00ff88;
+}
+
+.status-text{
+    font-size:20px;
+}
+
+.gauge-container{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.gauge{
+    width:220px;
+    height:220px;
+    position:relative;
+}
+
+.gauge svg{
+    transform:rotate(-90deg);
+}
+
+.gauge-value{
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    text-align:center;
+}
+
+.gauge-value span{
+    font-size:42px;
+    font-weight:600;
+}
+
+.gauge-value p{
+    color:#aaa;
+}
+
+.reply-box{
+    padding:18px;
+    border-radius:15px;
+    background:#120d20;
+    border:1px solid #3b2b63;
+    min-height:70px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    font-size:18px;
+}
+
+.footer{
+    margin-top:25px;
+    text-align:center;
+    color:#888;
+}
+
+</style>
+</head>
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>💜 Blynk Smart Dashboard</h1>
+        <p>Modern Dark Purple UI</p>
+    </div>
+
+    <div class="grid">
+
+        <!-- เปิด/ปิด -->
+        <div class="card">
+            <div class="card-title">ปุ่มเปิด / ปิด</div>
+
+            <button id="toggleBtn"
+                    class="switch-btn off"
+                    onclick="togglePower()">
+                ปิด
+            </button>
+        </div>
+
+        <!-- Slider -->
+        <div class="card">
+            <div class="card-title">ปรับค่าแสง</div>
+
+            <input type="range"
+                   min="0"
+                   max="255"
+                   id="lightSlider"
+                   class="slider">
+
+            <div class="slider-value" id="sliderValue">0</div>
+        </div>
+
+        <!-- LED -->
+        <div class="card">
+            <div class="card-title">สถานะการทำงาน</div>
+
+            <div class="led-wrapper">
+                <div class="led" id="led"></div>
+                <div class="status-text" id="ledText">
+                    OFF
+                </div>
+            </div>
+        </div>
+
+        <!-- Gauge -->
+        <div class="card">
+
+            <div class="card-title">
+                ค่าอุณหภูมิ
+            </div>
+
+            <div class="gauge-container">
+
+                <div class="gauge">
+
+                    <svg width="220" height="220">
+
+                        <circle
+                            cx="110"
+                            cy="110"
+                            r="90"
+                            stroke="#2d2148"
+                            stroke-width="15"
+                            fill="none"/>
+
+                        <circle
+                            id="gaugeProgress"
+                            cx="110"
+                            cy="110"
+                            r="90"
+                            stroke="#a855f7"
+                            stroke-width="15"
+                            fill="none"
+                            stroke-linecap="round"
+                            stroke-dasharray="565"
+                            stroke-dashoffset="565"/>
+
+                    </svg>
+
+                    <div class="gauge-value">
+                        <span id="tempValue">0</span>
+                        <p>°C</p>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Label -->
+        <div class="card">
+
+            <div class="card-title">
+                การตอบกลับ
+            </div>
+
+            <div class="reply-box" id="replyText">
+                Waiting...
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="footer">
+        Auto Refresh ทุก 2 วินาที
+    </div>
+
+</div>
+
+<script>
+
+const TOKEN = "4kGI_uqN5cMf0oPt4dubhc48XgJky1mA";
+const BASE = "https://blynk.cloud/external/api";
+
+let powerState = 0;
+
+/* -----------------------------
+   อ่านค่า
+------------------------------*/
+
+async function getPin(pin){
+
+    try{
+
+        const res = await fetch(
+            `${BASE}/get?token=${TOKEN}&${pin}`
+        );
+
+        return await res.text();
+
+    }catch(err){
+        return null;
+    }
+}
+
+/* -----------------------------
+   เขียนค่า
+------------------------------*/
+
+async function setPin(pin,value){
+
+    try{
+
+        await fetch(
+            `${BASE}/update?token=${TOKEN}&${pin}=${value}`
+        );
+
+    }catch(err){
+        console.log(err);
+    }
+}
+
+/* -----------------------------
+   Toggle Power
+------------------------------*/
+
+async function togglePower(){
+
+    powerState = powerState ? 0 : 1;
+
+    await setPin("V0",powerState);
+
+    updatePowerButton();
+
+}
+
+/* -----------------------------
+   UI Power
+------------------------------*/
+
+function updatePowerButton(){
+
+    const btn = document.getElementById("toggleBtn");
+
+    if(powerState){
+
+        btn.innerText="เปิด";
+        btn.classList.remove("off");
+        btn.classList.add("on");
+
+    }else{
+
+        btn.innerText="ปิด";
+        btn.classList.remove("on");
+        btn.classList.add("off");
+
+    }
+
+}
+
+/* -----------------------------
+   Slider
+------------------------------*/
+
+const slider=document.getElementById("lightSlider");
+
+slider.addEventListener("input",async()=>{
+
+    const val=slider.value;
+
+    document.getElementById(
+        "sliderValue"
+    ).innerText=val;
+
+    await setPin("V2",val);
+
+});
+
+/* -----------------------------
+   Gauge
+------------------------------*/
+
+function updateGauge(temp){
+
+    temp=parseFloat(temp)||0;
+
+    document.getElementById(
+        "tempValue"
+    ).innerText=temp;
+
+    const circumference=565;
+
+    const offset=
+        circumference-
+        (temp/100)*circumference;
+
+    document.getElementById(
+        "gaugeProgress"
+    ).style.strokeDashoffset=offset;
+
+}
+
+/* -----------------------------
+   Refresh Data
+------------------------------*/
+
+async function refresh(){
+
+    const v0=await getPin("V0");
+    const v1=await getPin("V1");
+    const v2=await getPin("V2");
+    const v3=await getPin("V3");
+    const v4=await getPin("V4");
+
+    if(v0!==null){
+
+        powerState=parseInt(v0)||0;
+        updatePowerButton();
+
+    }
+
+    if(v1!==null){
+
+        const led=document.getElementById("led");
+        const txt=document.getElementById("ledText");
+
+        if(parseInt(v1)===1){
+
+            led.classList.add("active");
+            txt.innerText="ON";
+
+        }else{
+
+            led.classList.remove("active");
+            txt.innerText="OFF";
+
+        }
+
+    }
+
+    if(v2!==null){
+
+        slider.value=v2;
+        document.getElementById(
+            "sliderValue"
+        ).innerText=v2;
+
+    }
+
+    if(v3!==null){
+
+        updateGauge(v3);
+
+    }
+
+    if(v4!==null){
+
+        document.getElementById(
+            "replyText"
+        ).innerText=v4;
+
+    }
+
+}
+
+refresh();
+setInterval(refresh,2000);
+
+</script>
+
+</body>
+</html>
